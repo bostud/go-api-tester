@@ -1,0 +1,35 @@
+tests:
+  # This test creates a new post and STORES its ID
+  - test_unique_name: "create-post"
+    name: "Create a New Post and Store ID"
+    api_address: "https://jsonplaceholder.typicode.com/posts"
+    method: "POST"
+    payload:
+      title: "my-parallel-test"
+      body: "This post was created by a goroutine."
+      userId: 42
+    store_response:
+      new_post_id: "body.id" # Store the ID
+    expected_result:
+      status_code: 201
+
+  # This test DEPENDS ON "create-post"
+  - test_unique_name: "get-new-post"
+    name: "Get the Post We Just Created"
+    depends_on:
+      - "create-post" # Will run in a LATER stage
+    # Use the stored 'new_post_id' in its URL
+    api_address: "https://jsonplaceholder.typicode.com/posts/{{new_post_id}}"
+    method: "GET"
+    expected_result:
+      status_code: 200
+
+  # This test also DEPENDS ON "create-post"
+  - test_unique_name: "delete-new-post"
+    name: "Delete the Post We Just Created"
+    depends_on:
+      - "get-new-post" # Chain the dependency
+    api_address: "https://jsonplaceholder.typicode.com/posts/{{new_post_id}}"
+    method: "DELETE"
+    expected_result:
+      status_code: 200

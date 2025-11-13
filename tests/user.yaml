@@ -1,0 +1,25 @@
+tests:
+  - test_unique_name: "get-user-1"
+    name: "Get User 1"
+    api_address: "https://jsonplaceholder.typicode.com/users/1"
+    method: "GET"
+    expected_result:
+      status_code: 200
+
+  - test_unique_name: "get-user-2"
+    name: "Get User 2"
+    api_address: "https://jsonplaceholder.typicode.com/users/2"
+    method: "GET"
+    expected_result:
+      status_code: 200
+      
+  - test_unique_name: "find-user-todos"
+    name: "Find Todos for User 1"
+    depends_on:
+      - "get-user-1" # Depends on a test in this file
+    api_address: "https://jsonplaceholder.typicode.com/todos"
+    method: "GET"
+    query_params:
+      userId: "1"
+    expected_result:
+      status_code: 200
