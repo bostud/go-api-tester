@@ -1,4 +1,4 @@
-module main
+module github.com/bostud/go-api-tester
 
 go 1.20
 

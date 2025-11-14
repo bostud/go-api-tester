@@ -1,0 +1,34 @@
+# URL Aliases Configuration
+# 
+# This file defines URL aliases that can be referenced in test definitions
+# using the @alias syntax.
+#
+# Usage in tests:
+#   api_address: "@users"              # Expands to the full URL
+#   api_address: "@users/123"          # Can append paths after the alias
+#   api_address: "@users/{{user_id}}"  # Combine with templates!
+
+aliases:
+  # Base endpoints
+  - name: users
+    url: https://api.example.com/users
+  
+  - name: posts
+    url: https://api.example.com/posts
+  
+  - name: comments
+    url: https://api.example.com/comments
+  
+  - name: auth
+    url: https://api.example.com/auth
+  
+  # Nested endpoints
+  - name: user_posts
+    url: https://api.example.com/users/posts
+  
+  - name: post_comments
+    url: https://api.example.com/posts/comments
+  
+  # Environment-specific (example)
+  - name: api
+    url: https://staging-api.example.com

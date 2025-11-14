@@ -1,0 +1,159 @@
+# Example: Testing the same endpoint multiple times with different payloads
+# Using URL aliases to avoid repetition
+
+tests:
+  # Create a user (first time)
+  - test_unique_name: "create_user_1"
+    name: "Create user 1"
+    api_address: "@users"              # Uses the @users alias
+    method: "POST"
+    payload:
+      name: "Alice"
+      email: "alice@example.com"
+    expected_result:
+      status_code: 201
+    store_response:
+      user_1_id: "body.id"
+
+  # Create another user (second time - same endpoint)
+  - test_unique_name: "create_user_2"
+    name: "Create user 2"
+    api_address: "@users"              # Same alias, different payload
+    method: "POST"
+    payload:
+      name: "Bob"
+      email: "bob@example.com"
+    expected_result:
+      status_code: 201
+    store_response:
+      user_2_id: "body.id"
+
+  # Create a third user (third time)
+  - test_unique_name: "create_user_3"
+    name: "Create user 3"
+    api_address: "@users"              # Reusing the same alias again!
+    method: "POST"
+    payload:
+      name: "Charlie"
+      email: "charlie@example.com"
+    expected_result:
+      status_code: 201
+    store_response:
+      user_3_id: "body.id"
+
+  # Get first user (with alias and path appended)
+  - test_unique_name: "get_user_1"
+    name: "Get user 1"
+    api_address: "@users/{{main.user_1_id}}"  # Alias + template variable
+    method: "GET"
+    depends_on:
+      - "create_user_1"
+    expected_result:
+      status_code: 200
+
+  # Get second user
+  - test_unique_name: "get_user_2"
+    name: "Get user 2"
+    api_address: "@users/{{main.user_2_id}}"  # Same pattern, different ID
+    method: "GET"
+    depends_on:
+      - "create_user_2"
+    expected_result:
+      status_code: 200
+
+  # Get third user
+  - test_unique_name: "get_user_3"
+    name: "Get user 3"
+    api_address: "@users/{{main.user_3_id}}"
+    method: "GET"
+    depends_on:
+      - "create_user_3"
+    expected_result:
+      status_code: 200
+
+  # Update first user
+  - test_unique_name: "update_user_1"
+    name: "Update user 1"
+    api_address: "@users/{{main.user_1_id}}"  # Same alias
+    method: "PUT"
+    depends_on:
+      - "get_user_1"
+    payload:
+      name: "Alice Updated"
+      email: "alice.updated@example.com"
+    expected_result:
+      status_code: 200
+
+  # Update second user
+  - test_unique_name: "update_user_2"
+    name: "Update user 2"
+    api_address: "@users/{{main.user_2_id}}"
+    method: "PUT"
+    depends_on:
+      - "get_user_2"
+    payload:
+      name: "Bob Updated"
+      email: "bob.updated@example.com"
+    expected_result:
+      status_code: 200
+
+  # Delete first user
+  - test_unique_name: "delete_user_1"
+    name: "Delete user 1"
+    api_address: "@users/{{main.user_1_id}}"  # Reusing alias for DELETE
+    method: "DELETE"
+    depends_on:
+      - "update_user_1"
+    expected_result:
+      status_code: 204
+
+  # Delete second user
+  - test_unique_name: "delete_user_2"
+    name: "Delete user 2"
+    api_address: "@users/{{main.user_2_id}}"  # Same endpoint, different ID
+    method: "DELETE"
+    depends_on:
+      - "update_user_2"
+    expected_result:
+      status_code: 204
+
+  # Create posts using @posts alias
+  - test_unique_name: "create_post_1"
+    name: "Create post for user 1"
+    api_address: "@posts"              # Different alias
+    method: "POST"
+    depends_on:
+      - "create_user_1"
+    payload:
+      user_id: "{{main.user_1_id}}"
+      title: "My First Post"
+      content: "Hello World"
+    expected_result:
+      status_code: 201
+    store_response:
+      post_1_id: "body.id"
+
+  - test_unique_name: "create_post_2"
+    name: "Create post for user 2"
+    api_address: "@posts"              # Reusing @posts alias
+    method: "POST"
+    depends_on:
+      - "create_user_2"
+    payload:
+      user_id: "{{main.user_2_id}}"
+      title: "Bob's Post"
+      content: "Hello from Bob"
+    expected_result:
+      status_code: 201
+    store_response:
+      post_2_id: "body.id"
+
+  # Get posts with alias + path
+  - test_unique_name: "get_post_1"
+    name: "Get post 1"
+    api_address: "@posts/{{main.post_1_id}}"  # Alias + dynamic ID
+    method: "GET"
+    depends_on:
+      - "create_post_1"
+    expected_result:
+      status_code: 200
